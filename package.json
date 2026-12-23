@@ -22,17 +22,17 @@
     "node": ">=22.22.0"
   },
   "dependencies": {
-    "next": "^16.4.6",
+    "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@tinacms/cli": "^4.0.5",
+    "@tinacms/cli": "^4.0.7",
     "@types/node": "^26",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "typescript": "^6",
-    "wrangler": "^4.169.1",
+    "wrangler": "^4.176.0",
     "tinacms": "^3.15.1"
   },
   "overrides": {
