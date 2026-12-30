@@ -2,6 +2,9 @@ import site from "../src/content/site.json";
 
 interface Env {
   ASSETS: Fetcher;
+  // Space-separated extra origins allowed to embed the site (e.g. the Vizer Studio editor
+  // for preview). Unset means only 'self' can frame the site.
+  EDITOR_ORIGIN?: string;
 }
 
 const discovery: Record<string, { enabled?: boolean; entries?: unknown[]; spec?: unknown; card?: unknown; skills?: unknown[] }> =
@@ -27,6 +30,20 @@ function wellKnownContentType(pathname: string): string | null {
   const lastSegment = pathname.slice(pathname.lastIndexOf("/") + 1);
   if (lastSegment.includes(".")) return null;
   return pathname === "/.well-known/api-catalog" ? "application/linkset+json" : "application/json";
+}
+
+function securityHeadersFor(env?: Env): Record<string, string> {
+  const headers = { ...securityHeaders };
+  if (env?.EDITOR_ORIGIN) {
+    headers["Content-Security-Policy"] = headers["Content-Security-Policy"].replace(
+      "frame-ancestors 'self'",
+      `frame-ancestors 'self' ${env.EDITOR_ORIGIN}`,
+    );
+    // X-Frame-Options can't express an origin allowlist; CSP frame-ancestors supersedes it
+    // in every browser that supports both, so omit it when an editor origin is configured.
+    delete headers["X-Frame-Options"];
+  }
+  return headers;
 }
 
 const securityHeaders: Record<string, string> = {
@@ -72,9 +89,9 @@ function appendVary(headers: Headers, value: string) {
   headers.set("vary", [...values].join(", "));
 }
 
-function applyResponsePolicies(response: Response): Headers {
+function applyResponsePolicies(response: Response, env?: Env): Headers {
   const headers = new Headers(response.headers);
-  for (const [name, value] of Object.entries(securityHeaders)) headers.set(name, value);
+  for (const [name, value] of Object.entries(securityHeadersFor(env))) headers.set(name, value);
   headers.set("Content-Signal", contentSignal);
   return headers;
 }
@@ -93,7 +110,7 @@ export default {
       url.search = "";
       const markdown = await env.ASSETS.fetch(new Request(url, request));
       if (markdown.ok && url.pathname.startsWith("/__agent-markdown/")) {
-        const headers = applyResponsePolicies(markdown);
+        const headers = applyResponsePolicies(markdown, env);
         headers.set("Content-Type", "text/markdown; charset=utf-8");
         appendVary(headers, "Accept");
         return new Response(request.method === "HEAD" ? null : markdown.body, { status: markdown.status, statusText: markdown.statusText, headers });
@@ -104,11 +121,11 @@ export default {
     if (url.pathname === "/robots.txt" && response.ok) {
       const body = await response.text();
       const robots = body.includes("Content-Signal:") ? body : `${body.trimEnd()}\nContent-Signal: ${contentSignal}\n`;
-      const headers = applyResponsePolicies(response);
+      const headers = applyResponsePolicies(response, env);
       headers.delete("Content-Length");
       return new Response(robots, { status: response.status, statusText: response.statusText, headers });
     }
-    const headers = applyResponsePolicies(response);
+    const headers = applyResponsePolicies(response, env);
     const wellKnownType = wellKnownContentType(url.pathname);
     if (wellKnownType) headers.set("Content-Type", wellKnownType);
     if (discoveryLinkHeader && (headers.get("Content-Type") ?? "").includes("text/html")) headers.set("Link", discoveryLinkHeader);
