@@ -57,14 +57,10 @@ export default function TinaForm({ form }: TinaFormProps) {
       return;
     }
 
-    if (!formData.submissionEndpoint) {
-      setErrors({ _form: "This form is not configured for submissions yet." });
-      setIsSubmitting(false);
-      return;
-    }
+    const endpoint = formData.submissionEndpoint || `/api/forms/${formData.slug}/submit`;
 
     try {
-      const response = await fetch(formData.submissionEndpoint, {
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ formSlug: formData.slug, data }),
@@ -102,6 +98,8 @@ export default function TinaForm({ form }: TinaFormProps) {
 
   return (
     <form className="tina-form" onSubmit={handleSubmit} noValidate>
+      {/* Honeypot: hidden from users, bots fill it. The worker silently discards those submissions. */}
+      <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
       {formData.description && (
         <p className="tina-form__description">{formData.description}</p>
       )}

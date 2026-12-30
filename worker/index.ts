@@ -1,4 +1,5 @@
 import site from "../src/content/site.json";
+import { handleFormSubmission } from "./forms";
 
 interface Env {
   ASSETS: Fetcher;
@@ -99,6 +100,13 @@ function applyResponsePolicies(response: Response, env?: Env): Headers {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+
+    // Form submissions: POST /api/forms/<slug>/submit
+    const formMatch = url.pathname.match(/^\/api\/forms\/([a-z0-9-]+)\/submit\/?$/);
+    if (formMatch) {
+      return handleFormSubmission(request, env, formMatch[1]);
+    }
+
     if (isBlockedPublicPath(url.pathname) || url.pathname.startsWith("/__agent-markdown/")) {
       const headers = new Headers(securityHeaders);
       headers.set("Content-Signal", contentSignal);

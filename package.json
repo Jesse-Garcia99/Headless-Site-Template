@@ -16,7 +16,8 @@
     "worker:deploy": "npm run build && wrangler deploy",
     "worker:check": "wrangler deploy --dry-run",
     "launch:issues": "node scripts/create-launch-issues.mjs",
-    "recurring:issues": "node scripts/create-recurring-issues.mjs"
+    "recurring:issues": "node scripts/create-recurring-issues.mjs",
+    "test": "node --test test/"
   },
   "engines": {
     "node": ">=22.22.0"

@@ -12,5 +12,13 @@
     "binding": "ASSETS",
     "not_found_handling": "404-page",
     "run_worker_first": true
-  }
+  },
+  // Form submissions are stored in KV. Create with:
+  //   wrangler kv namespace create FORM_SUBMISSIONS
+  // then uncomment and paste the real id. Without it, form endpoints return 500
+  // rather than silently losing submissions. FORM_WEBHOOK_URL (secret or var) is
+  // optional — submissions are POSTed there for CRM/automation integration.
+  // "kv_namespaces": [
+  //   { "binding": "FORM_SUBMISSIONS", "id": "<kv-namespace-id>" }
+  // ],
 }
