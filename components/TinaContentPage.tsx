@@ -16,7 +16,11 @@ function Link({ href, label }: { href: string; label: string }) {
 }
 
 function Section({ section, index }: { section: ContentRecord; index: number }) {
-  const template = string(section._template);
+  // Tina's GraphQL discriminates section unions by __typename ("PageSectionsCards"),
+  // while raw JSON content uses _template ("cards") — accept both.
+  const typename = string(section.__typename);
+  const template = string(section._template)
+    || (typename.startsWith("PageSections") ? typename.slice("PageSections".length).replace(/^./, (c) => c.toLowerCase()) : "");
   const title = string(section.title);
   const body = string(section.body);
   const image = string(section.image);
