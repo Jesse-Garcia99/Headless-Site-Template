@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "agents",
+      "title": "Agent instructions",
+      "description": "AGENTS.md, rewritten for this repo's real commands and files.",
+      "files": [{ "path": "AGENTS.md", "mode": "adapt" }]
+    },
+    {
+      "id": "llms",
+      "title": "llms.txt",
+      "description": "A short guide to the site for AI readers.",
+      "files": [{ "path": "public/llms.txt", "mode": "adapt" }]
+    },
+    {
+      "id": "page-map",
+      "title": "Page map",
+      "description": "Every address the site serves and the file behind it.",
+      "files": [{ "path": "docs/page-map.md", "mode": "page-map" }]
+    },
+    {
+      "id": "issue-form",
+      "title": "Site change issue form",
+      "description": "A GitHub issue form with completion checks that fit this repo.",
+      "files": [{ "path": ".github/ISSUE_TEMPLATE/01-site-change.yml", "mode": "adapt" }]
+    }
+  ]
+}
