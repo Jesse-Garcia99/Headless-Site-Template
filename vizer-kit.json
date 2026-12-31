@@ -24,6 +24,20 @@
       "title": "Site change issue form",
       "description": "A GitHub issue form with completion checks that fit this repo.",
       "files": [{ "path": ".github/ISSUE_TEMPLATE/01-site-change.yml", "mode": "adapt" }]
+    },
+    {
+      "id": "launch",
+      "title": "Launch checklist",
+      "description": "One GitHub issue for each thing to finish before going live.",
+      "files": [],
+      "issues": { "from": "docs/launch-checklist.md", "kind": "launch" }
+    },
+    {
+      "id": "recurring",
+      "title": "Recurring reviews",
+      "description": "GitHub issues for the checks to repeat each month.",
+      "files": [],
+      "issues": { "from": "scripts/create-recurring-issues.mjs", "kind": "recurring" }
     }
   ]
 }
